@@ -11,8 +11,27 @@ library(readr)       # for data reading
 library(tidyverse)   # for pivoting to long format and stacaked barchart 
 
 
+#########################################################
+# Make default font Arial 
+#########################################################
+
+windowsFonts(
+  Arial = windowsFont("Arial")
+)
+
+par(
+  family = "Arial",
+  cex = 1.3
+)
+
+# note: this ONLY affects base R, when using ggplot2 we need to use themes 
+
+# our default theme is
+# theme_classic(base_family = "Arial", base_size = 16)
+
+#########################################################
 # load data 
-#--------------------------------------------
+#########################################################
 
 d = read.csv(glm_abundance_filepath, header = TRUE) # make sure to re-load this, we want the cultivar to appear as a column name 
 # we'll need to aggregate by functional groups of insects 
@@ -115,7 +134,10 @@ d_shape_long = d_plant_level %>%
   ) 
 
 
+#########################################################
 # Graphing a NMDS 
+#########################################################
+
 # ---------------------------------------------------------------------------
 # https://library.virginia.edu/data/articles/starting-non-metric-multidimensional-scaling-nmds 
 # NMDS requires replication so we need the original dataframe with the aggregated columns of bug types but separated dates 
@@ -211,14 +233,15 @@ p = ggplot(nmds_df,
        aes(NMDS1, NMDS2, 
            shape = Flower.shape, 
            color = Species)) +
-  geom_point(size = 3) +
-  scale_shape_manual(values = c(3, 16)) + 
+  geom_point(size = 4) +
+  scale_shape_manual(values = c(2, 16)) + 
   scale_color_manual(values = c(
     "Hydrangea arborescens" = "#08306B",
     "Hydrangea paniculata" = "#8B0000")) + 
   coord_equal() +
-  theme_bw() + 
+  theme_classic() + 
   theme(
+    text = element_text(family = "Arial"),
     axis.title = element_text(size = 18),
     axis.text = element_text(size = 14),
     legend.title = element_text(size = 16),
@@ -251,4 +274,106 @@ plot(p)
 # print(nmds)
 
 # Stress was 0.124 which is better than 0.18 
+
+
+#####################################################################
+# Running PERMDISP analysis 
+########################################################################
+# https://uw.pressbooks.pub/appliedmultivariatestatistics/chapter/permdisp/ 
+
+# preparing the dataframe for PERMDISP
+# -----------------------------------------------------------
+
+# what is our dataframe? 
+d_guilds2 = d_guilds %>% 
+  dplyr::select(
+    X, Date, Cultivar, Species, Flower.shape, small_dark_bees:unknown_hymenoptera)
+
+# Cleaning things 
+d_guilds2[is.na(d_guilds2)] = 0 # turn NA values into zeroes 
+
+#diagnostics  
+sum(rowSums(d_guilds2[,6:16]) == 0)    # looking for rows where everything equals zero, if we have > 0, we have a problem row 
+sum(is.na(d_guilds2[,6:16]))            # hunting NA values 
+
+# removing rows where everything equals zero 
+keep <- rowSums(d_guilds2[,6:16]) > 0
+d_guilds2 <- d_guilds2[keep, ]
+
+#diagnostics (checking if it worked)  
+sum(rowSums(d_guilds2[,6:16]) == 0)    # looking for rows where everything equals zero, if we have > 0, we have a problem row 
+sum(is.na(d_guilds2[,6:16]))            # hunting NA values 
+
+# Community matrix
+head(d_guilds2)
+
+# Bray-Curtis distances
+bc <- vegdist(d_guilds2[,6:16], method = "bray")
+
+d_guilds2$Species = as.factor(d_guilds2$Species)
+d_guilds2$Flower.shape = as.factor(d_guilds2$Flower.shape)
+
+#########################################################
+# plotting PERMDISP
+#########################################################
+
+
+
+# For species 
+# -----------------------------------------------------------
+
+# 2. Run PERMDISP on the same distance matrix and grouping factor
+disp <- betadisper(bc, group = d_guilds2$Species, type = "centroid") # or "median"
+
+# plot it 
+plot(disp, label = TRUE)
+
+# plot it fancy 
+
+plot(
+  disp,
+  col = c("#08306B", "#8B0000"),  # Smooth, Panicle
+  pch = c(16, 2),                 # filled circle, empty circle 
+  cex = 1.4, 
+  label = FALSE
+)
+
+legend(
+  "bottomleft",
+  legend = c("Smooth hydrangea", "Panicle hydrangea"),
+  col = c("#08306B", "#8B0000"),  # Smooth, Panicle
+  pch = c(16, 2),                 # filled circle, empty
+  cex = 1.5, 
+  bty = "n"
+)
+
+
+# For flower shape 
+# -------------------------------------------------------------------
+
+# 2. Run PERMDISP on the same distance matrix and grouping factor
+disp <- betadisper(bc, group = d_guilds2$Flower.shape, type = "centroid") # or "median"
+
+#plot it 
+plot(disp)
+
+# plot it pretty 
+
+plot(
+  disp,
+  col = c("#8B0000", "#08306B"),  # Lacy, Mop
+  pch = c(2, 16),                 # empty circle, filled in circle 
+  cex = 1.4,
+  family = "Arial", 
+  label = FALSE
+)
+
+legend(
+  "bottomleft",
+  legend = c("Lacy", "Mop"),
+  col = c("#8B0000", "#08306B"),
+  pch = c(2, 16),
+  cex = 1.5, 
+  bty = "n"
+)
 

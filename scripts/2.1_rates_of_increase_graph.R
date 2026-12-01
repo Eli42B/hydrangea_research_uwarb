@@ -15,9 +15,28 @@ library(interactions)
 #citation('interactions')
 library(tidyverse)
 library(cowplot)            # for graphing ggplots side by side 
- 
 
-#-------------------------------Load data
+#########################################################
+# Make default font Arial 
+#########################################################
+
+windowsFonts(
+  Arial = windowsFont("Arial")
+)
+
+par(
+  family = "Arial",
+  cex = 1.3
+)
+
+# note: this ONLY affects base R, when using ggplot2 we need to use themes 
+
+# our default theme is
+# theme_classic(base_family = "Arial", base_size = 16)
+
+#########################################################
+# Load data
+#########################################################
 
 # --- dmerge data for abundance # -----
 
@@ -79,7 +98,7 @@ plot(jitter(dmerge$TotalInsects) ~ jitter(dmerge$TotalInflorescences_AB))
 # total infloresences per 61 sq cm quadrat 
 # initial plot for visualization in base R 
 
-# Trying again 
+#  graph of insect abundance raw data, scatterplot 
 print(
   ggplot(
     dmerge,
@@ -90,39 +109,44 @@ print(
       shape = Flower.shape
     )
   ) +
-    geom_point(size = 3) +
+    geom_point(size = 4) +
     
     scale_color_manual(
       values = c("#08306B", "#8B0000")
     ) +
     
     scale_shape_manual(
-      values = c(16, 2)   # filled circle, filled triangle
+      values = c(16, 2)   # filled circle, empty triangle
+    ) +
+    
+    scale_x_continuous(
+      limits = c(0,15)
+    ) +
+    
+    scale_y_continuous(
+      limits = c(0, 40)
     ) +
     
     labs(
-      x = "Inflorescences (fertile flower count)\nper 61 sq. cm of plant surface",
-      y = "Total insects per plant per survey",
+      x = "log(Number of fertile flowers + 1)",
+      y = "Insect abundance per plant per day",
       color = "Plant species",
       shape = "Flower shape"
     ) +
     
-    theme_classic()
+    theme_classic(base_family = "Arial", base_size = 20) + 
+    theme(legend.position = "none") 
   
 )
 
 # Insect Abundance Modeled Plot / Confidence Intervals Graph 
 #-------------------------------------------------------------
 
+# the underlying model 
+
 model1 = glm.nb(TotalInsects ~ TotalInflorescences_AB*Flower.Type + TempF+ Month, data = dmerge)
-p_abundance = interact_plot(
-  model1, 
-  pred = TotalInflorescences_AB, 
-  modx = Flower.Type, 
-  interval = TRUE,      # draw confidence interval 
-  int.width = 0.95,     # 95% confidence interval 
-  vary.lty = TRUE) +      # so the dots and dashes stay 
-  scale_y_continuous(limits = c(0, 80)) # Manually selecting the y limit 
+
+# setting up colors and lines 
 
 type_cols <- c(
   "Mop"              = "#08306B",
@@ -138,53 +162,40 @@ type_ltys <- c(
   "Lacy panicle"     = "dotted"
 )
 
-p_abundance = p_abundance + 
-  
-  # adding labels to x and y axes 
-  labs(
-    x = "log(Number of Fertile Flowers + 1)", 
-    y = "Average Insects Per Plant Per Day", 
-    fill = "Total Inflorescences per Plant") + 
-  
-  # making text bigger 
-  theme(
-    axis.title = element_text(size = 16),
-    axis.text  = element_text(size = 13),
-    legend.title = element_text(size = 14),
-    legend.text  = element_text(size = 12),
-    plot.title   = element_text(size = 16, face = "bold"), 
-    panel.border = element_blank(), 
-    # removing the weird black box around the chart 
-    legend.position = "bottom"
-  ) + 
+# the actual plot  
 
-  # adding x and y black axis lines 
-  geom_hline(yintercept = 0, color = "black", linewidth = 0.75) +
-  geom_vline(xintercept = 0, color = "black", linewidth = 0.75) + 
+p_abundance = interact_plot(
+  model1,
+  pred = TotalInflorescences_AB,
+  modx = Flower.Type,
+  interval = TRUE,    # draw confidence interval 
+  int.width = 0.95,   # set at 95% confidence 
+  vary.lty = TRUE     # Keep the dots and dashes 
+) +
+  scale_y_continuous(limits = c(0, 80)) +   # manually set y axes
   
-  # applying line styling 
-  # everything breaks here, we get a bunch of warning messages 
   scale_color_manual(values = type_cols) +
-  scale_linetype_manual(values = type_ltys) + 
+  scale_linetype_manual(values = type_ltys) +
+  scale_fill_manual(
+    values = c("#08306B", "#8B0000", "#08306B", "#8B0000"),
+    guide = "none"
+  ) +
   
-  # making the CIs grey and subtle 
-  scale_fill_manual(values = c("#08306B", "#8B0000","#08306B", "#8B0000"), guide = "none") + 
-  guides(fill = "none") 
+  labs(
+    x = "log(Number of fertile flowers + 1)",
+    y = "Insect abundance per plant per day"
+  ) +
   
-print(p_abundance) 
+  theme_classic(base_family = "Arial", base_size = 20) + 
+  theme(legend.position = "none")  # you can't just add this into the other theme_classic, they are different things and it'll get all confused. Theme_classic has all this pre-saved stuff in it, adding another theme command says, take theme classic and then add a customization 
+print(p_abundance)
+
 
 # Graphing it without the confidence intervals 
 # -------------------------------------------------
+#everything same except interval = FALSE 
 
 model1 = glm.nb(TotalInsects ~ TotalInflorescences_AB*Flower.Type + TempF+ Month, data = dmerge)
-p_abundance = interact_plot(
-  model1, 
-  pred = TotalInflorescences_AB, 
-  modx = Flower.Type, 
-  interval = FALSE,      # draw confidence interval 
-  int.width = 0.95,      # 95% confidence interval 
-  vary.lty = TRUE) +     # so the dots and dashes stay 
-  scale_y_continuous(limits = c(0, 40)) # Manually selecting the y limit 
 
 
 type_cols <- c(
@@ -201,36 +212,43 @@ type_ltys <- c(
   "Lacy panicle"     = "dotted"
 )
 
-p_abundance = p_abundance + 
-  
-  # adding labels to x and y axes 
-  labs(
-    x = "log(Number of Fertile Flowers + 1)", 
-    y = "Average Insects Per Plant Per Day", 
-    fill = "Total Inflorescences per Plant") + 
-  
-  # making text bigger 
-  theme(
-    axis.title = element_text(size = 16),
-    axis.text  = element_text(size = 13),
-    legend.title = element_text(size = 14),
-    legend.text  = element_text(size = 12),
-    plot.title   = element_text(size = 16, face = "bold"), 
-    panel.border = element_blank(), 
-    # removing the weird black box around the chart 
-    legend.position = "bottom"
-  ) + 
-  
-  # adding x and y black axis lines 
-  geom_hline(yintercept = 0, color = "black", linewidth = 0.1) +
-  geom_vline(xintercept = 0, color = "black", linewidth = 0.1) + 
-  
-  # applying line styling 
-  # everything breaks here, we get a bunch of warning messages 
-  scale_color_manual(values = type_cols) +
-  scale_linetype_manual(values = type_ltys) 
+# final graph 
 
-print(p_abundance) 
+p_abundance = interact_plot(
+  model1,
+  pred = TotalInflorescences_AB,
+  modx = Flower.Type,
+  interval = FALSE,
+  int.width = 0.95,
+  vary.lty = TRUE
+) +
+  
+  scale_x_continuous(
+    limits = c(0,15)
+  ) +
+  
+  scale_y_continuous(
+    limits = c(0, 40)
+  ) +
+  
+  
+  scale_color_manual(values = type_cols) +
+  scale_linetype_manual(values = type_ltys) +
+  scale_fill_manual(
+    values = c("#08306B", "#8B0000", "#08306B", "#8B0000"),
+    guide = "none"
+  ) +
+  
+  labs(
+    x = "log(Number of fertile flowers + 1)",
+    y = "Insect abundance per plant per day"
+  ) +
+  
+  theme_classic(base_family = "Arial", base_size = 20) + 
+  theme(legend.position = "none") 
+print(p_abundance)
+
+
 
 ############################################################
 # Insect Richness Graphs 
@@ -241,24 +259,12 @@ print(p_abundance)
 
 plot(jitter(dmergeRichness$InsectRichness) ~ jitter(dmergeRichness$TotalInflorescences_AB))
 # total infloresences per 61 sq cm quadrat 
-# initial plot for visualization in base R 
+
+
+#  plot of raw data for insect richness 
 
 print(
-  ggplot(
-  dmergeRichness, 
-  aes(y = InsectRichness, x = TotalInflorescences_AB, col = Species, shape = Flower.shape)) + 
-  geom_point(size = 3) + 
-  scale_shape_manual(values = c(1,16)) + 
-  scale_color_manual(values = c('#08306B','#8B0000')) + 
-  labs(x = "Fertile flower count \n per 61 sq. cm of plant surface",
-       y = "Insect richness per plant per survey", 
-       shape = "Flower shape") + 
-  scale_y_continuous(limits = c(0, 15)) + 
-  theme_classic()
-)
-
-# doing it again but with triangles and circles 
-print(
+  
   ggplot(
     dmergeRichness,
     aes(
@@ -268,39 +274,46 @@ print(
       shape = Flower.shape
     )
   ) +
-        geom_point(size = 3) +
+    
+    geom_point(size = 4) +
+    
     scale_color_manual(
       values = c("#08306B", "#8B0000")
     ) +
+    
     scale_shape_manual(
-      values = c(16, 2)   # filled circle, empty triangle
+      values = c(16, 2) # filled circle, empty triangle
     ) +
+    
+    
+    scale_x_continuous(
+      limits = c(0,15)
+    ) +
+    
+    scale_y_continuous(
+      limits = c(0, 15)
+    ) +
+    
     labs(
-      x = "Fertile flower count\nper 61 sq. cm of plant surface",
-      y = "Insect richness per plant per survey",
+      x = "log(Number of fertile flowers + 1)",
+      y = "Insect richness per plant per day",
       color = "Plant species",
       shape = "Flower shape"
     ) +
-    scale_y_continuous(limits = c(0, 15)) +
-    theme_classic()
+    
+    theme_classic(base_family = "Arial", base_size = 20) + 
+    theme(legend.position = "none")
 )
 
-# Manually selecting the y limit w/ scale y continuous 
 
 # Insect Richness Modeled Plot / Confidence Intervals Graph 
 #-------------------------------------------------------------
 
+# underlying model 
+
 model2 = glm(InsectRichness ~ TotalInflorescences_AB*Flower.Type + TempF+ Month, data = dmergeRichness, family = quasipoisson(link = "log"))
 
-p_richness = interact_plot(
-  model2, 
-  pred = TotalInflorescences_AB, 
-  modx = Flower.Type, 
-  interval = TRUE,      # draw confidence interval 
-  int.width = 0.95,     # 95% confidence interval 
-  vary.lty = TRUE)   + # so the dots and dashes stay 
-  scale_y_continuous(limits = c(0, 50)) # Manually selecting the y limit 
-
+# setting up our colors and lines 
 
 type_cols <- c(
   "Mop"              = "#08306B",
@@ -316,54 +329,47 @@ type_ltys <- c(
   "Lacy panicle"     = "dotted"
 )
 
-p_richness = p_richness + 
+# actual graph 
+
+p_richness = interact_plot(
+  model2,
+  pred = TotalInflorescences_AB,
+  modx = Flower.Type,
+  interval = TRUE,        # draw the confidence interval 
+  int.width = 0.95,       # 95% confidence interval 
+  vary.lty = TRUE         # so the dots and dashes stay 
+) +
   
-  # adding labels to x and y axes 
-  labs(
-    x = "log(Number of Fertile Flowers + 1)", 
-    y = "Average # of Unique Taxa Per Plant Per Day", 
-    fill = "Total Inflorescences per Plant") + 
-  
-  # making text bigger 
-  theme(
-    axis.title = element_text(size = 16),
-    axis.text  = element_text(size = 13),
-    legend.title = element_text(size = 14),
-    legend.text  = element_text(size = 12),
-    plot.title   = element_text(size = 16, face = "bold"), 
-    panel.border = element_blank(), 
-    # removing the weird black box around the chart 
-    legend.position = "bottom"
-  ) + 
-  
-  # adding x and y black axis lines 
-  geom_hline(yintercept = 0, color = "black", linewidth = 0.1) +
-  geom_vline(xintercept = 0, color = "black", linewidth = 0.1) + 
-  
-  # applying line styling 
+  scale_y_continuous(limits = c(0, 50)) +  
+  # Manually selecting the y limit 
+
   scale_color_manual(values = type_cols) +
-  scale_linetype_manual(values = type_ltys) + 
+  scale_linetype_manual(values = type_ltys) +
+  scale_fill_manual(
+    values = c("#08306B", "#8B0000", "#08306B", "#8B0000"),
+    guide = "none"
+  ) +
   
-  # making the CIs grey and subtle 
-  scale_fill_manual(values = c("#08306B", "#8B0000","#08306B", "#8B0000"), guide = "none") + 
-  guides(fill = "none") 
+  labs(
+    x = "log(Number of fertile flowers + 1)",
+    y = "Insect richness per plant per day"
+  ) +
+  theme_classic(
+    base_family = "Arial",
+    base_size = 20
+  ) + 
+  theme(legend.position = "none") 
 
 print(p_richness)
 
 # Graphing it without the confidence intervals 
 # -------------------------------------------------
 
+# underlying model 
+
 model2 = glm(InsectRichness ~ TotalInflorescences_AB*Flower.Type + TempF+ Month, data = dmergeRichness, family = quasipoisson(link = "log"))
 
-p_richness = interact_plot(
-  model2, 
-  pred = TotalInflorescences_AB, 
-  modx = Flower.Type, 
-  interval = FALSE,      # do not draw confidence interval 
-  int.width = 0.95,     # 95% confidence interval 
-  vary.lty = TRUE)   + # so the dots and dashes stay 
-  scale_y_continuous(limits = c(0, 15)) # Manually selecting the y limit 
-
+# setting up our colors and lines 
 
 type_cols <- c(
   "Mop"              = "#08306B",
@@ -379,35 +385,43 @@ type_ltys <- c(
   "Lacy panicle"     = "dotted"
 )
 
-p_richness = p_richness + 
-  
-  # adding labels to x and y axes 
-  labs(
-    x = "log(Number of Fertile Flowers + 1)", 
-    y = "Average # of Unique Taxa Per Plant Per Day", 
-    fill = "Total Inflorescences per Plant") + 
-  
-  # making text bigger 
-  theme(
-    axis.title = element_text(size = 16),
-    axis.text  = element_text(size = 13),
-    legend.title = element_text(size = 14),
-    legend.text  = element_text(size = 12),
-    plot.title   = element_text(size = 16, face = "bold"), 
-    panel.border = element_blank(), 
-    # removing the weird black box around the chart 
-    legend.position = "bottom"
-  ) + 
-  
-  # adding x and y black axis lines 
-  geom_hline(yintercept = 0, color = "black", linewidth = 0.1) +
-  geom_vline(xintercept = 0, color = "black", linewidth = 0.1) + 
-  
-  # applying line styling 
-  scale_color_manual(values = type_cols) +
-  scale_linetype_manual(values = type_ltys)
+# actual graph 
 
-print(p_richness) 
+p_richness = interact_plot(
+  model2,
+  pred = TotalInflorescences_AB,
+  modx = Flower.Type,
+  interval = FALSE,        # do NOT draw the confidence interval 
+  int.width = 0.95,       # 95% confidence interval 
+  vary.lty = TRUE         # so the dots and dashes stay 
+) +
+  
+  scale_x_continuous(     # manually setting x and y limits
+    limits = c(0,15)
+  ) +
+  
+  scale_y_continuous(
+    limits = c(0, 15)
+  ) +
+  
+  scale_color_manual(values = type_cols) +
+  scale_linetype_manual(values = type_ltys) +
+  scale_fill_manual(
+    values = c("#08306B", "#8B0000", "#08306B", "#8B0000"),
+    guide = "none"
+  ) +
+  
+  labs(
+    x = "log(Number of fertile flowers + 1)",
+    y = "Insect richness per plant per day"
+  ) +
+  theme_classic(
+    base_family = "Arial",
+    base_size = 20
+  ) + 
+  theme(legend.position = "none") 
+
+print(p_richness)
 
 
 ###############################################################################
