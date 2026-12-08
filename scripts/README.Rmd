@@ -44,3 +44,6 @@ Scripts beginning with **2.** generate figures used in the manuscript.
 | `2.3_stacked_best_cultivars.R` | Generates barcharts of cultivars organized by the insect abundance and richness associated with each cultivar |
 | `2.4_pollinator_community_100percent_graph.R` | Generates pollinator community composition figure (note: figure was finished in PowerPoint to make Colorblind Universal compliant) |
 | `2.5_nmds_plots.R` | Generates NMDS ordination plots and PERMDISP plots. |
+
+### Additional note: 4_heatmap 
+Not used in manuscript, a neat idea for visualizing AI vs human identifications
