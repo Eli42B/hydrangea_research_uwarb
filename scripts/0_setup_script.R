@@ -106,11 +106,6 @@ script_2.4_filepath = file.path(scripts_filepath,"2.4_pollinator_community_100pe
 script_2.5_filepath = file.path(scripts_filepath,"2.5_nmds_plots.R") 
 
 
-
-# Scripts that start with supplementary_ are scripts that generate graphs or run analyses for the supplementary text 
-
-
-
 # script 1_specaccum plots Analysis 
 # ----------------------------------------------------------------
 

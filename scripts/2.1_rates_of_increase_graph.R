@@ -246,8 +246,26 @@ p_abundance = interact_plot(
   
   theme_classic(base_family = "Arial", base_size = 20) + 
   theme(legend.position = "none") 
+
+p_abundance = p_abundance +
+  theme(
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.background  = element_rect(fill = "transparent", color = NA),
+    legend.background = element_rect(fill = "transparent"),
+    legend.box.background = element_rect(fill = "transparent")
+  )
 print(p_abundance)
 
+# for a transparent background, we need ggsave with bg = "transparent", copying it will just get us a white background still 
+
+ggsave(
+  "output/insect_abundance_fitted_lines_scatterplot.png",
+  p_abundance,
+  bg = "transparent",
+  width = 6,
+  height = 4,
+  dpi = 300
+)
 
 
 ############################################################
@@ -421,7 +439,25 @@ p_richness = interact_plot(
   ) + 
   theme(legend.position = "none") 
 
+p_richness = p_richness +
+  theme(
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.background  = element_rect(fill = "transparent", color = NA),
+    legend.background = element_rect(fill = "transparent"),
+    legend.box.background = element_rect(fill = "transparent")
+  )
 print(p_richness)
+
+# for a transparent background, we need ggsave with bg = "transparent", copying it will just get us a white background still 
+
+ggsave(
+  "output/iinsect_richness_fitted_lines_scatterplot.png",
+  p_richness,
+  bg = "transparent",
+  width = 6,
+  height = 4,
+  dpi = 300
+)
 
 
 ###############################################################################

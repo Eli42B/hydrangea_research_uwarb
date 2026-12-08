@@ -1,0 +1,46 @@
+---
+title: "README"
+output: html_document
+---
+
+## Scripts Directory
+
+
+### File Naming Convention
+
+Scripts are organized by function:
+
+- `0*` scripts perform setup and workflow management.
+- `1*` scripts perform statistical analyses reported in the manuscript.
+- `2*` scripts generate manuscript figures.
+
+Scripts are intended to be run in numerical order.
+
+### Setup
+
+| Script | Purpose |
+|----------|----------|
+| `0_setup_script.R` | Checks for required R packages, installs any missing packages, loads libraries, and establishes relative file paths for the project. |
+| `00_runall.R` | Runs all project scripts sequentially. Recommended for reproducing the complete analysis workflow. |
+
+### Statistical Analyses
+
+Scripts beginning with **1.** perform the statistical analyses reported in the manuscript.
+
+| Script | Purpose |
+|----------|----------|
+| `1.1_Analysis_Abundance_anova_glm_interactions.R` | Analyzes flower-visiting insect abundance among hydrangea cultivars and traits. |
+| `1.2_Analysis_richness_anova_glm_interactions.R` | Analyzes flower-visiting insect richness among hydrangea cultivars and traits. |
+| `1.3_analysis_permanova_and_permdisp.R` | Conducts community composition analyses, including PERMANOVA and PERMDISP. |
+
+### Figures
+
+Scripts beginning with **2.** generate figures used in the manuscript.
+
+| Script | Purpose |
+|----------|----------|
+| `2.1_rates_of_increase_graph.R` | Generates rate-of-increase figures. |
+| `2.2_stacked_barchart_insect_abundances.R` | Generates stacked bar charts of insect abundances, as organized by taxonomic group. |
+| `2.3_stacked_best_cultivars.R` | Generates barcharts of cultivars organized by the insect abundance and richness associated with each cultivar |
+| `2.4_pollinator_community_100percent_graph.R` | Generates pollinator community composition figure (note: figure was finished in PowerPoint to make Colorblind Universal compliant) |
+| `2.5_nmds_plots.R` | Generates NMDS ordination plots and PERMDISP plots. |

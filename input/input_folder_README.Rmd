@@ -1,0 +1,200 @@
+---
+title: "input_folder_README"
+output: html_document
+---
+
+---
+title: "Hydrangea Data Dictionary"
+author: "Elizabeth Braatz"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Overview
+
+This document describes the datasets contained within the `input` folder of the hydrangea research repository.
+
+Files are grouped by their primary purpose within the project. For each dataset, we indicate whether it was:
+
+- **Used directly in manuscript analyses**
+- **Used directly in manuscript figures**
+- **Used for exploratory visualization, quality control, or project development**
+
+Datasets near the top of this document contributed directly to reported manuscript results. Datasets near the bottom were primarily used during project development, exploratory data analysis, or figure preparation.
+
+# Used directly in manuscript analyses
+
+These datasets were used directly in analyses reported in the manuscript.
+
+### dmergeFINAL.csv
+
+**Purpose:** Master dataset used for abundance and diversity analyses.
+
+**Used in:**
+- 1.1 Analysis Abundance ANOVA/GLM
+- 1.3 Analysis Diversity ANOVA/GLM
+- 3 Rates of Increase Figure
+
+**Status:** Core manuscript dataset
+
+**Notes:** Contains processed observation data used in multiple analyses throughout the manuscript.
+
+---
+
+### dmergeFINALRichness.csv
+
+**Purpose:** Dataset used for richness analyses.
+
+**Used in:**
+- 1.2 Analysis Richness ANOVA/GLM
+
+**Status:** Core manuscript dataset
+
+---
+
+
+# Used directly in manuscript figures
+
+These datasets were used primarily for generating manuscript figures.
+
+---
+
+### DAgg3.csv
+
+**Purpose:** Species abundance summaries by cultivar.
+
+**Used in:**
+- Stacked Best Cultivars figure
+
+**Status:** Manuscript figure dataset
+
+---
+
+### DAgg4.csv
+
+**Purpose:** Species richness summaries by cultivar.
+
+**Used in:**
+- Stacked Best Cultivars figure
+
+**Status:** Manuscript figure dataset
+
+---
+
+### SA_cultivar.csv
+
+**Purpose:** Hydrangea surface area measurements by cultivar.
+
+**Used in:**
+- Stacked Best Cultivars figure
+
+**Status:** Manuscript figure dataset
+
+---
+
+# Used for exploratory visualization, quality control, or project development
+
+
+
+### Timeline_All.csv
+
+**Purpose:** Seasonal and temporal visualization dataset.
+
+**Used in:**
+- Not displayed in final manuscript
+
+
+---
+
+### pie_chart_df.csv
+
+**Purpose:** Summary dataset used for pie chart visualizations.
+
+**Used in:**
+- Not displayed in final manuscript
+
+
+### specaccum.csv
+
+**Purpose:** Species accumulation analyses.
+
+**Used in:**
+- Not displayed in final manuscript
+
+---
+
+### specaccum_2019to2022.csv
+
+**Purpose:** Species accumulation analysis using photographic observations.
+
+**Used in:**
+- Not displayed in final manuscript
+
+---
+
+### spec_accum_vials.csv
+
+**Purpose:** Species accumulation analysis using vial-collected specimens.
+
+**Used in:**
+- Not displayed in final manuscript
+
+
+### BeeMachineAI_Photos_3.csv
+
+**Purpose:** Monthly abundance visualizations.
+
+**Used in:**
+- Monthly abundance graph
+
+**Status:** Did not end up using graph, but this csv's data is part of the aggregated datasets used in the manuscript 
+
+
+### 300_image_subset_morphospecies.csv
+
+**Purpose:** Validation dataset used during evaluation of image-based identifications.
+
+**Used in:**
+- Confusion matrix analyses, Not displayed in final manuscript
+
+---
+
+### 300_image_subset_lowest_taxonomic.csv
+
+**Purpose:** Validation dataset used during evaluation of image-based 
+**Used in:**
+- Confusion matrix analyses, Not displayed in final manuscript
+
+### Ranking_cultivars.csv
+
+**Purpose:** Cultivar ranking dataset used for multivariate analyses.
+
+**Used in:**
+- 1.4 PCA Analysis and Ranking
+- Supplementary PCA Analysis
+
+**Status:** Removed from core manuscript. We initially played around with creating a 'ranking' scale of how good different cultivars were, but decided to exclude as the plant traits were more important and a lack of replication for cultivars. 
+
+---
+
+### pca_analysis.csv
+
+**Purpose:** Input data for principal components analysis.
+
+**Used in:**
+- 1.4 PCA Analysis and Ranking
+
+**Status:** Removed from core manuscript. We initially played around with creating a 'ranking' scale of how good different cultivars were, but decided to exclude as the plant traits were more important and a lack of replication for cultivars. 
+
+
+---
+
+### pearson correlation abundance data.csv
+
+**Purpose:** Correlation analyses among abundance-related variables.
+
+**Used in:**
+- 1.4 PCA Analysis and Ranking
+
+**Status:** Removed from core manuscript. We initially played around with creating a 'ranking' scale of how good different cultivars were, but decided to exclude as the plant traits were more important and a lack of replication for cultivars. 
+
